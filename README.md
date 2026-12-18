@@ -1,30 +1,36 @@
-# Product Catalog (Week 1)
+# Product Catalog (Weeks 1-2)
 
-A Java console program that manages a product catalog and tracks stock levels in memory.
+A Java console program that manages a product catalog, tracks stock, takes customer
+orders, and saves everything to text files so data survives between runs.
 
 ## Features
 
-- Add products (ID, name, price, initial stock)
-- List all products
-- Increase / decrease stock (stock can never go below zero)
-- Menu loop that runs until you choose Exit
+- Add products, list them, increase / decrease stock (never below zero)
+- Place orders: every item is checked first; if any item lacks stock the whole
+  order is rejected and nothing changes
+- View order history (items, prices at purchase, totals, status)
+- Data is saved to `products.txt` and `orders.txt` on exit and loaded on startup
+- Missing or corrupted data files start an empty catalog instead of crashing
 
 ## Project structure
 
 ```
 src/
-  Product.java    - product data + stock rules
-  Inventory.java  - ArrayList of products: add, find, list
-  Main.java       - menu and user input
+  Product.java       - product data + stock rules
+  Inventory.java     - list of products: add, find, list
+  OrderStatus.java   - enum: PENDING, COMPLETED, CANCELLED
+  OrderItem.java     - productId, quantity, priceAtPurchase
+  Order.java         - id, status, list of OrderItem
+  OrderService.java  - placeOrder (check all, then reduce) and order history
+  FileStorage.java   - save/load products and orders as text lines
+  Main.java          - menu and user input
 ```
 
 ## Requirements
 
-- JDK 11 or newer (check with `java -version` and `javac -version`)
+- JDK 11 or newer
 
 ## Compile
-
-From the project root:
 
 ```bash
 mkdir -p out
@@ -33,24 +39,19 @@ javac -d out src/*.java
 
 ## Run
 
+Run from the project root so the data files are created there:
+
 ```bash
 java -cp out Main
 ```
 
-## Example session
+Always choose **7) Exit** to save your data. Closing the window or pressing Ctrl+C
+skips the save.
 
-```
-1) Add product
-2) List products
-3) Increase stock
-4) Decrease stock
-5) Exit
-Choose an option: 4
-Product ID: 1
-Amount: 999
-Error: only 10 in stock; cannot remove 999.
-```
+## Data file formats
 
-## Notes
+`products.txt`: `id,name,price,stock`
 
-Data is stored in memory only, so it is lost when the program exits.
+`orders.txt`: `orderId,STATUS,productId:quantity:price;productId:quantity:price`
+
+Product names cannot contain commas.

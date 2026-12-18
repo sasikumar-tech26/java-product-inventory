@@ -1,2 +1,4 @@
-
+out/
 *.class
+products.txt
+orders.txt
